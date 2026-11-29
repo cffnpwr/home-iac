@@ -3,7 +3,7 @@ namespace: rook-ceph
 chart:
   repoURL: https://charts.rook.io/release
   name: rook-ceph-cluster
-  version: v1.21.2
+  version: v1.21.3
 # NOTE: CephのCRDを作成するrook-ceph Applicationの同期完了まで再試行
 retry:
   limit: 10
