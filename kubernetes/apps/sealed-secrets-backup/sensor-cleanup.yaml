@@ -49,7 +49,7 @@ spec:
                     restartPolicy: Never
                     containers:
                       - name: cleanup
-                        image: ghcr.io/cffnpwr/home-iac/sealed-secrets-backup:main@sha256:147d5f720f0925872d0281532ab4e7593335d14ca9da79aa456b2e0fd64cb6ed
+                        image: ghcr.io/cffnpwr/home-iac/sealed-secrets-backup:main@sha256:d8caddeb9acdb586e4b1026ea218ca5e0f39aa40b31db5ab4b42694682bd6166
                         command: [/bin/sh, /opt/sealed-secrets-key-cleanup/cleanup.sh]
                         env:
                           # NOTE: イベントが示すSealedSecret名でSensorのparametersが値を置換
