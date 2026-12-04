@@ -3,7 +3,7 @@ namespace: mimir
 chart:
   repoURL: https://grafana.github.io/helm-charts
   name: mimir-distributed
-  version: 6.2.2
+  version: 6.2.3
   # NOTE: AlloyとGrafanaがリリース名から決まるService名（mimir-distributor等）で接続するため明示
   releaseName: mimir
 syncOptions:
