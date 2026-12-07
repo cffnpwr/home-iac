@@ -3,7 +3,7 @@ namespace: istio-system
 chart:
   repoURL: https://blob.istio.io/istio-release/charts
   name: cni
-  version: 1.32.0
+  version: 1.32.1
 manifests: true
 syncOptions:
   - CreateNamespace=true
