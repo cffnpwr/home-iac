@@ -53,7 +53,7 @@ spec:
         topology.kubernetes.io/zone: vultr
       containers:
         - name: relay
-          image: netbirdio/relay:0.83.2@sha256:1b27bbadef5ae7632c46c086c91a872dad7a024aaeb2e0ee7a99faeba23c859f
+          image: netbirdio/relay:0.85.0@sha256:40867fba22fea158404f8382d06537df7de91dfa606c846fe82f7bc433aab23b
           env:
             - name: NB_LISTEN_ADDRESS
               value: :80
