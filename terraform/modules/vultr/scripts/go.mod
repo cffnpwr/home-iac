@@ -1,6 +1,6 @@
 module github.com/cffnpwr/home-iac/terraform/modules/vultr/scripts
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/go-playground/validator/v10 v10.30.6
