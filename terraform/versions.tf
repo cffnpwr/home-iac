@@ -36,7 +36,7 @@ terraform {
     }
     vultr = {
       source  = "vultr/vultr"
-      version = "2.33.2"
+      version = "2.34.0"
     }
   }
 }
