@@ -48,7 +48,7 @@ spec:
                     restartPolicy: Never
                     containers:
                       - name: backup
-                        image: ghcr.io/cffnpwr/home-iac/sealed-secrets-backup:main@sha256:5725a3fb715da1f074d616ae4fa999119ff92144842b6253f64e060ec145ca4f
+                        image: ghcr.io/cffnpwr/home-iac/sealed-secrets-backup:main@sha256:11455cad3b0f2b482865e432da4c9556503b5ecb33af7f1b8c6bb7c39a6deb17
                         command: [/bin/sh, /opt/sealed-secrets-backup/backup.sh]
                         env:
                           # NOTE: イベントが示す鍵のSecret名でSensorのparametersが値を置換
