@@ -3,7 +3,7 @@ namespace: rook-ceph
 chart:
   repoURL: https://ceph.github.io/ceph-csi-operator
   name: ceph-csi-drivers
-  version: 1.1.0
+  version: 1.1.2
 # NOTE: Ceph-CSI operatorのCRDを作成するrook-ceph Applicationの同期完了まで再試行
 retry:
   limit: 10
