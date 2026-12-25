@@ -3,8 +3,8 @@
 FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
 WORKDIR /app
 
-ARG VAULTWARDEN_VERSION=1.37.5
-ARG VAULTWARDEN_COMMIT=6ed6921cc2b0e03b4d74189574d2a5e71c512e97
+ARG VAULTWARDEN_VERSION=1.38.0
+ARG VAULTWARDEN_COMMIT=d9c15a57f626348db121e48341e2a4c6b56b5547
 
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
   --mount=type=cache,target=/var/lib/apt,sharing=locked \
@@ -18,7 +18,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
   VW_VERSION="${VAULTWARDEN_VERSION}" cargo build --locked --features sqlite,postgresql,s3 --release
 
 # NOTE: web-vault・起動スクリプト・ヘルスチェックには、同じバージョンの公式イメージに含まれるものを使う
-FROM docker.io/vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
+FROM docker.io/vaultwarden/server:1.38.0@sha256:56a42f2a8c00a9cdc4ba9e4bcbbe752799d2fa602544b380aa487ca1013ff950
 
 LABEL org.opencontainers.image.source=https://github.com/cffnpwr/home-iac
 
