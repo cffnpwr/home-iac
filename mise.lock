@@ -116,24 +116,15 @@ url = "https://github.com/netbirdio/netbird/releases/download/v0.83.2/netbird_0.
 url_api = "https://api.github.com/repos/netbirdio/netbird/releases/assets/772896652"
 
 [[tools."github:remko/age-plugin-se"]]
-version = "0.2.1"
+version = "0.3.0"
 backend = "github:remko/age-plugin-se"
-specifiers = ["0.2.1"]
-
-[tools."github:remko/age-plugin-se"."platforms.linux-arm64"]
-checksum = "sha256:a074feef0aa9615eaf18172def462fe58efdd9982e8913c2c929e1385fd7267d"
-url = "https://github.com/remko/age-plugin-se/releases/download/v0.2.1/age-plugin-se-v0.2.1-aarch64-linux.tgz"
-url_api = "https://api.github.com/repos/remko/age-plugin-se/releases/assets/333525905"
-
-[tools."github:remko/age-plugin-se"."platforms.linux-x64"]
-checksum = "sha256:feb31e615f46f9b852b289d40827c5b96e2151d72b47687b3722d3edae260838"
-url = "https://github.com/remko/age-plugin-se/releases/download/v0.2.1/age-plugin-se-v0.2.1-x86_64-linux.tgz"
-url_api = "https://api.github.com/repos/remko/age-plugin-se/releases/assets/333525944"
+specifiers = ["v0.3.0"]
 
 [tools."github:remko/age-plugin-se"."platforms.macos-arm64"]
-checksum = "sha256:d88104198f99441ce4b699227eacdb6e72ab67c65b2a31273aa3ccc96ef81f47"
-url = "https://github.com/remko/age-plugin-se/releases/download/v0.2.1/age-plugin-se-v0.2.1-macos.zip"
-url_api = "https://api.github.com/repos/remko/age-plugin-se/releases/assets/333525919"
+checksum = "sha256:c1950c6804d76ba8d7ea28bc935f56dedb6d38c4f99dd57998d3d07027e52df9"
+checksum_source = "mise-versions"
+url = "https://github.com/remko/age-plugin-se/releases/download/v0.3.0/age-plugin-se-v0.3.0-macos.zip"
+url_api = "https://api.github.com/repos/remko/age-plugin-se/releases/assets/818880808"
 
 [[tools.go]]
 version = "1.27.4"
