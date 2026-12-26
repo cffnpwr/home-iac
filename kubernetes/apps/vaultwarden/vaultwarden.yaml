@@ -40,7 +40,7 @@ spec:
     spec:
       containers:
         - name: vaultwarden
-          image: ghcr.io/cffnpwr/home-iac/vaultwarden:main@sha256:9bea2b90e0e8a77f078741914973fd505d227e28fab1e6b2ea6e15116156163b
+          image: ghcr.io/cffnpwr/home-iac/vaultwarden:main@sha256:3233c00c0684896ba09c65ac33a276e78d8c3f38ae69e9ee453818de6ca36269
           env:
             - name: DATABASE_URL
               valueFrom:
