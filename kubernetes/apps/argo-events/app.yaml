@@ -3,5 +3,5 @@ namespace: argo-events
 chart:
   repoURL: https://argoproj.github.io/argo-helm
   name: argo-events
-  version: 2.5.0
+  version: 2.5.1
 manifests: true
