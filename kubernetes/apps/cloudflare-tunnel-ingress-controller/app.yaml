@@ -4,7 +4,7 @@ namespace: cloudflared
 chart:
   repoURL: https://helm.strrl.dev
   name: cloudflare-tunnel-ingress-controller
-  version: 0.1.0
+  version: 0.1.1
 syncOptions:
   - CreateNamespace=true
 manifests: true
