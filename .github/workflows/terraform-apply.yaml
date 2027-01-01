@@ -56,12 +56,12 @@ jobs:
       # NOTE: S3 backendの認証情報はCLOUDFLARE_API_TOKENから作成
       - id: r2-credentials
         name: Create R2 credentials
-        uses: cffnpwr/actions/.github/actions/r2-credentials@a800e11a5f6bdfeeb2e96074a90e00e7019d721f # main
+        uses: cffnpwr/actions/.github/actions/r2-credentials@01c70b482099ad203988e94bc4d6ef0ab74a5c2d # main
         with:
           account-id: 086a84b440e09bc83330fe07f1966f5d
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Apply Terraform changes
-        uses: cffnpwr/actions/.github/actions/terraform-apply@a800e11a5f6bdfeeb2e96074a90e00e7019d721f # main
+        uses: cffnpwr/actions/.github/actions/terraform-apply@01c70b482099ad203988e94bc4d6ef0ab74a5c2d # main
         with:
           root: terraform
         env:
