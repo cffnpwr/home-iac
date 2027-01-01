@@ -1,9 +1,0 @@
-# yaml-language-server: $schema=../../schemas/app.schema.json
-namespace: netbird
-# NOTE: CRDを作成するgateway-api・cert-manager Applicationの同期完了まで再試行
-retry:
-  limit: 10
-  backoff:
-    duration: 30s
-    factor: 2
-    maxDuration: 10m

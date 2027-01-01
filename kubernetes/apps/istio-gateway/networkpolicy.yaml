@@ -15,7 +15,7 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # NOTE: NetBirdのルーティングピア等のPodがnb.cffnpwr.devに接続できるようすべてのnamespaceからの接続を許可
+    # NOTE: クラスタ内のPodからLoadBalancerのIPアドレス経由で接続できるようすべてのnamespaceからの接続を許可
     #       クラスタ内のPodからLoadBalancerのIPアドレスへの通信はingress gatewayのPodに直接届き、worldとして扱われない
     - fromEndpoints:
         - matchExpressions:

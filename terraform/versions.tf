@@ -26,6 +26,10 @@ terraform {
       source  = "hashicorp/random"
       version = "3.9.1"
     }
+    sops = {
+      source  = "carlpett/sops"
+      version = "1.4.1"
+    }
     talos = {
       source  = "siderolabs/talos"
       version = "0.12.0"

@@ -22,18 +22,6 @@ output "sealed_secrets" {
         api-token = cloudflare_account_token.cert_manager.value
       }
     }
-    "kubernetes/apps/netbird/netbird-cloudflare.yaml" = {
-      namespace = "netbird"
-      name      = "netbird-cloudflare"
-      data = {
-        access-client-id     = cloudflare_zero_trust_access_application.netbird.saas_app.client_id
-        access-client-secret = cloudflare_zero_trust_access_application.netbird.saas_app.client_secret
-        access-issuer        = "https://${data.cloudflare_zero_trust_organization.this.auth_domain}/cdn-cgi/access/sso/oidc/${cloudflare_zero_trust_access_application.netbird.saas_app.client_id}"
-        backup-access-key-id = cloudflare_account_token.netbird_backup.id
-        # NOTE: R2のSecret Access Keyには、APIトークンの値をSHA-256でハッシュ化した値を使用
-        backup-secret-access-key = sha256(cloudflare_account_token.netbird_backup.value)
-      }
-    }
     "kubernetes/apps/vaultwarden/vaultwarden-r2.yaml" = {
       namespace = "vaultwarden"
       name      = "vaultwarden-r2"
@@ -118,6 +106,15 @@ output "sealed_secrets" {
       }
     }
   }
+  sensitive = true
+}
+
+output "sealed_secrets_cert" {
+  value = tls_self_signed_cert.sealed_secrets.cert_pem
+}
+
+output "sealed_secrets_data_hmac_key" {
+  value     = random_bytes.sealed_secrets_data_hmac_key.hex
   sensitive = true
 }
 

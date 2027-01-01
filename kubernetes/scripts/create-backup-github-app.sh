@@ -4,7 +4,7 @@ set -eu
 # shellcheck disable=SC3040
 set -o pipefail
 
-# NOTE: 初回構築時はbootstrapが出力したsealed_secrets_certを書いたファイルを指定
+# NOTE: 初回構築時はTerraformが出力したsealed_secrets_certを書いたファイルを指定
 cert=${SEALED_SECRETS_CERT_FILE:-kubernetes/apps/sealed-secrets/cert.pem}
 definition=$(pwd)/.github/apps/backup.yaml
 output=kubernetes/apps/sealed-secrets-backup/sealed-secrets-backup-github-app.yaml

@@ -72,18 +72,6 @@
       "groupName": "vaultwarden"
     },
     {
-      // NOTE: netbirdのサーバーコンポーネントとCIで使うCLIのバージョンを揃える
-      //       GitHub ReleasesとDockerイメージの公開時刻の差で一部の更新だけのPRが作られないよう、全コンポーネントが揃うまで待機
-      "matchDepNames": [
-        "github:netbirdio/netbird",
-        "netbirdio/signal",
-        "netbirdio/management",
-        "netbirdio/relay"
-      ],
-      "groupName": "netbird",
-      "minimumGroupSize": 4
-    },
-    {
       // NOTE: talosctlとTalos APIクライアントのGoモジュールをノードのTalosのバージョンに揃える
       "matchDepNames": [
         "talosctl",

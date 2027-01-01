@@ -1,5 +1,9 @@
+resource "talos_machine_secrets" "this" {
+  talos_version = local.talos_config_version
+}
+
 locals {
-  talos_machine_secrets = var.talos_machine_secrets
+  talos_machine_secrets = talos_machine_secrets.this.machine_secrets
 
   talos_client_configuration = {
     ca_certificate     = local.talos_machine_secrets.certs.os.cert
@@ -8,7 +12,7 @@ locals {
   }
 }
 
-# NOTE: bootstrapから受け取るのはmachine_secretsだけのため、Talos APIのクライアント証明書はmachine secretsのCAでmainが発行
+# NOTE: Talos APIのクライアント証明書はmachine secretsのCAで発行
 resource "tls_private_key" "talos_client" {
   algorithm = "ED25519"
 }
@@ -22,14 +26,10 @@ resource "tls_cert_request" "talos_client" {
   }
 }
 
-# NOTE: 証明書の更新はscheduleのapplyがearly_renewal_hoursの期間内に行なう
-#       terminate_nodeのactionはtalosconfigを設定に含むため、更新と同じapplyでVultrのインスタンスを置換すると設定が未確定になりエラーになる
-#       このため証明書の更新とVultrのインスタンスの置換は別のapplyで行なう
 resource "tls_locally_signed_cert" "talos_client" {
   cert_request_pem = tls_cert_request.talos_client.cert_request_pem
   ca_cert_pem      = base64decode(local.talos_machine_secrets.certs.os.cert)
   # NOTE: tls providerはED25519 PRIVATE KEYのPEMを読めないため、鍵本体の形式（PKCS#8）に合わせてPRIVATE KEYに変える
-  #       CAの鍵をstateに保存しないようwrite-onlyの属性で渡す
   ca_private_key_pem_wo         = replace(base64decode(local.talos_machine_secrets.certs.os.key), "ED25519 PRIVATE KEY", "PRIVATE KEY")
   ca_private_key_pem_wo_version = 1
 

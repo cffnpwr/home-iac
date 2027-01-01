@@ -8,11 +8,10 @@ spec:
       # NOTE: cilium-healthのendpointを対象から外すためnamespaceを持つendpointだけを選択
       - key: k8s:io.kubernetes.pod.namespace
         operator: Exists
-      # NOTE: VPNの通信を中継するNetBirdのルーティングピアと、別のポリシーで扱うmetrics-server・Alloyを除外
+      # NOTE: 別のポリシーで扱うmetrics-server・Alloyを除外
       - key: app.kubernetes.io/name
         operator: NotIn
         values:
-          - networkrouter
           - metrics-server
           - alloy
   # NOTE: ノード以外への通信を変えないように既定拒否を無効化

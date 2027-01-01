@@ -12,7 +12,7 @@ trap 'rm -rf "$work_dir"' EXIT
 
 terraform -chdir=terraform output -json sealed_secrets > "$work_dir/sealed_secrets.json"
 
-# NOTE: HMAC鍵と初期証明書はCIではenvironmentのシークレット、手元ではbootstrapのoutputから取得
+# NOTE: HMAC鍵と初期証明書はCIではenvironmentのシークレット、手元ではTerraformのoutputから取得
 if [ -f "$cert" ]; then
   echo "Using $cert."
 else
@@ -21,7 +21,7 @@ else
   if [ -n "${SEALED_SECRETS_CERT:-}" ]; then
     printf '%s\n' "$SEALED_SECRETS_CERT" > "$cert"
   else
-    terraform -chdir=terraform/bootstrap output -raw sealed_secrets_cert > "$cert"
+    terraform -chdir=terraform output -raw sealed_secrets_cert > "$cert"
   fi
 fi
 # NOTE: 証明書として読めない内容での封入を防止
@@ -31,7 +31,7 @@ cert_sha256=$(openssl x509 -in "$cert" -noout -fingerprint -sha256 | cut -d = -f
 if [ -n "${SEALED_SECRETS_DATA_HMAC_KEY:-}" ]; then
   hmac_key=$SEALED_SECRETS_DATA_HMAC_KEY
 else
-  hmac_key=$(terraform -chdir=terraform/bootstrap output -raw sealed_secrets_data_hmac_key)
+  hmac_key=$(terraform -chdir=terraform output -raw sealed_secrets_data_hmac_key)
 fi
 jq -r 'keys[]' "$work_dir/sealed_secrets.json" > "$work_dir/paths.txt"
 

@@ -1,38 +1,24 @@
 # kubesealでのSealedSecretの作成
 
-この手順書は`kubeseal`でSealedSecretを作成するときの手順を説明する。
+## 単一の値からSealedSecretを作成する
 
-- SealedSecretの追加
-- キーの追加・値の更新
-- 鍵が更新されたときの再暗号化
+### Prerequisites
 
-## Prerequisites
+- リポジトリのrootで作業し、`mise install`でツールをインストール済みである。
+- 作成先のapplication directoryと`kustomization.yaml`が存在する。
+- `kubernetes/apps/sealed-secrets/cert.pem`がsealed-secrets controllerの最新証明書である。
+- 値を標準出力へ書き出す`<value-command>`を用意済みである。出力の末尾の改行も値に含まれる。
 
-- `mise install`でツールをインストール済み
-- 鍵が更新されたときの再暗号化では`kubectl`でクラスタに接続できる
+### 手順
 
-暗号化にはリポジトリの`kubernetes/apps/sealed-secrets/cert.pem`を使う。
-sealed-secrets controllerが新しい鍵を追加すると、`.github/workflows/reseal-sealed-secrets.yaml`がこの証明書を更新する。
+1. 証明書とSHA-256 fingerprintをshell変数へ設定する。
 
-各手順では次の変数を使う。
+   ```sh
+   cert=kubernetes/apps/sealed-secrets/cert.pem
+   export cert_sha256=$(openssl x509 -in "$cert" -noout -fingerprint -sha256 | cut -d = -f 2 | tr -d : | tr '[:upper:]' '[:lower:]')
+   ```
 
-```sh
-cert=kubernetes/apps/sealed-secrets/cert.pem
-export cert_sha256=$(openssl x509 -in "$cert" -noout -fingerprint -sha256 | cut -d = -f 2 | tr -d : | tr '[:upper:]' '[:lower:]')
-```
-
-## SealedSecretの追加
-
-SealedSecretは単一の値からもSecretのマニフェストからも作成できる。
-どちらの方法でも、暗号化に使った証明書のSHA-256ハッシュ値を`home-iac/cert-sha256`アノテーションに記録する。
-
-### 単一の値から作成する
-
-コマンドの`<value-command>`は値を標準出力へ書き出すコマンドで置き換える。
-`<value-command>`の出力は末尾の改行も含めて値になる。
-値は標準入力で渡すため、コマンドラインの引数に平文を含めずに済む。
-
-1. 値を暗号化してSealedSecretのファイルを作成する
+2. 値を標準入力で渡して暗号化し、証明書のfingerprintを`home-iac/cert-sha256`アノテーションへ記録する。コマンドラインの引数に平文の値を書かない。
 
    ```sh
    <value-command> \
@@ -42,15 +28,29 @@ SealedSecretは単一の値からもSecretのマニフェストからも作成�
      > kubernetes/apps/<app>/<name>.yaml
    ```
 
-2. 2つ目以降のキーは[キーの追加・値の更新](#キーの追加値の更新)の手順で追加する
-3. 作成したファイルを`kubernetes/apps/<app>/kustomization.yaml`の`resources`に追加する
+3. 作成したファイルを`kubernetes/apps/<app>/kustomization.yaml`の`resources`へ追加する。2つ目以降のキーは「キーの追加・値の更新」の手順で追加する。
 
-### Secretのマニフェストから作成する
+## SecretのマニフェストからSealedSecretを作成する
 
-複数のキーをまとめて暗号化する場合はSecretのマニフェストを`kubeseal`に渡す。
+### Prerequisites
 
-1. Secretのマニフェストを作成する。
-   値は`stringData`に平文で書くか、`data`にBase64で書く
+- リポジトリのrootで作業し、`mise install`でツールをインストール済みである。
+- 作成先のapplication directoryと`kustomization.yaml`が存在する。
+- `kubernetes/apps/sealed-secrets/cert.pem`がsealed-secrets controllerの最新証明書である。
+- `.tmp/`を平文の一時ファイル専用に使い、commitしない。
+
+### 手順
+
+1. 証明書とSHA-256 fingerprintをshell変数へ設定し、ownerだけが読み書きできる一時ファイルを作成する。
+
+   ```sh
+   cert=kubernetes/apps/sealed-secrets/cert.pem
+   export cert_sha256=$(openssl x509 -in "$cert" -noout -fingerprint -sha256 | cut -d = -f 2 | tr -d : | tr '[:upper:]' '[:lower:]')
+   secret_file=.tmp/<name>-secret.yaml
+   (umask 077 && : > "$secret_file")
+   ```
+
+2. 一時ファイルへSecretマニフェストを書く。値は`stringData`を使い、metadataの`name`と`namespace`をSealedSecretと一致させる。
 
    ```yaml
    apiVersion: v1
@@ -62,59 +62,56 @@ SealedSecretは単一の値からもSecretのマニフェストからも作成�
      <key>: <value>
    ```
 
-   ```yaml
-   apiVersion: v1
-   kind: Secret
-   metadata:
-     name: <name>
-     namespace: <namespace>
-   data:
-     <key>: <base64-encoded-value>
-   ```
-
-2. マニフェストを暗号化してSealedSecretのファイルを作成する
+3. マニフェストを暗号化してSealedSecretを作成し、直ちに平文の一時ファイルを削除する。
 
    ```sh
-   kubeseal --cert "$cert" --format json < <secret-file> \
+   kubeseal --cert "$cert" --format json < "$secret_file" \
      | yq -p json -o yaml '.metadata.annotations["home-iac/cert-sha256"] = strenv(cert_sha256)' \
      > kubernetes/apps/<app>/<name>.yaml
+   rm -f "$secret_file"
+   unset secret_file
    ```
 
-3. マニフェストは平文の値を含むため削除する
-4. 作成したファイルを`kubernetes/apps/<app>/kustomization.yaml`の`resources`に追加する
+4. 作成したファイルを`kubernetes/apps/<app>/kustomization.yaml`の`resources`へ追加する。
 
 ## キーの追加・値の更新
 
-1. 対象ファイルの`home-iac/cert-sha256`が`$cert_sha256`と一致することを確認する。
-   1つのファイル内で暗号化に使う証明書を揃えるため、一致しない場合は先に[鍵が更新されたときの再暗号化](#鍵が更新されたときの再暗号化)を行なう
+### Prerequisites
+
+- 対象のSealedSecretと、それを登録した`kustomization.yaml`が存在する。
+- リポジトリのrootで作業し、`mise install`でツールをインストール済みである。
+- 値を標準出力へ書き出す`<value-command>`を用意済みである。
+- 更新後にmainへマージでき、Argo CDの同期と必要なPodの再起動を実施できる。
+
+### 手順
+
+1. 証明書のfingerprintを計算し、対象ファイルの`home-iac/cert-sha256`と一致することを確認する。一致しない場合は、先に「鍵が更新されたときの再暗号化」を完了する。
 
    ```sh
-   yq '.metadata.annotations["home-iac/cert-sha256"]' kubernetes/apps/<app>/<name>.yaml
-   echo "$cert_sha256"
+   cert=kubernetes/apps/sealed-secrets/cert.pem
+   export cert_sha256=$(openssl x509 -in "$cert" -noout -fingerprint -sha256 | cut -d = -f 2 | tr -d : | tr '[:upper:]' '[:lower:]')
+   test "$(yq '.metadata.annotations["home-iac/cert-sha256"]' kubernetes/apps/<app>/<name>.yaml)" = "$cert_sha256"
    ```
 
-2. 値を暗号化してファイルの`spec.encryptedData`に書き込む。
-   既存のキーを指定した場合は値を置き換える。
-   `<value-command>`は[単一の値から作成する](#単一の値から作成する)と同じく置き換える
+2. 値を暗号化して`spec.encryptedData`へ書き込む。既存のキーでは値を置き換え、新しいキーでは項目を追加する。
 
    ```sh
    export encrypted=$(<value-command> \
      | kubeseal --raw --cert "$cert" --namespace <namespace> --name <name> --from-file=/dev/stdin)
    yq -i '.spec.encryptedData["<key>"] = strenv(encrypted)' kubernetes/apps/<app>/<name>.yaml
+   unset encrypted
    ```
 
-3. 変更をmainにマージし、Argo CDが同期するまで待つ
-4. Podは起動後に変わったSecretの値を環境変数へ反映しないため、値を更新した場合はSecretを環境変数で参照するPodを再起動する。
-   Reloaderの対象となるSecretでは、ReloaderがPodを再起動する。
-   Deployment・DaemonSet・StatefulSetのPodは`kubectl rollout restart`で再起動する
+3. 変更をcommitしてmainへマージし、Argo CDが対象applicationを同期するまで待つ。
+
+4. Secretの値を更新した場合は、その値を環境変数で参照するPodを再起動する。Reloaderの対象では自動で再起動される。Deployment・DaemonSet・StatefulSetでは次のコマンドを使う。
 
    ```sh
    kubectl rollout restart -n <namespace> <deployment|daemonset|statefulset>/<name>
+   kubectl rollout status -n <namespace> <deployment|daemonset|statefulset>/<name>
    ```
 
-   `kubectl rollout restart`はそれ以外のリソースに対応していない。
-   ReplicaSet等のPodは削除して作り直す。
-   ReplicaSetは削除されたPodの代わりに新しいPodを作成する
+   それ以外のcontrollerではlabel selectorで対象Podだけを削除して作り直す。
 
    ```sh
    kubectl delete pod -n <namespace> -l <label-selector>
@@ -122,21 +119,29 @@ SealedSecretは単一の値からもSecretのマニフェストからも作成�
 
 ## 鍵が更新されたときの再暗号化
 
-sealed-secrets controllerが新しい鍵を追加すると、再暗号化するworkflowがすべてのSealedSecretを新しい鍵で暗号化し直すPRを作成する。
-workflowはTerraformのoutputにある値を`cert.pem`の証明書で暗号化する。
-その後、workflowはnetbird経由でクラスタに接続し、既存のすべてのSealedSecretをcontrollerで再暗号化する。
-古い鍵を削除するJobは、すべてのSealedSecretを最新の鍵で復号できる場合だけ古い鍵を削除する。
-このため、再暗号化した変更がクラスタに同期されるまで古い鍵は削除されない。
+### Prerequisites
 
-workflowがクラスタに接続できない場合は、`cert.pem`を更新するPRをマージした後に次の手順で手元から再暗号化する。
+- sealed-secrets controllerが新しい鍵を追加し、鍵のbackupが完了している。
+- Reseal SealedSecrets workflowを確認できる。自動PRがある場合は最新の証明書と全SealedSecretの再暗号化を含むことを確認済みである。
+- 手元で再暗号化する場合は、最新のmainをcheckoutして`mise install`済みで、`kubectl`がcontrollerへ接続できる。
+- 手元で再暗号化する場合は、workflowが更新した`kubernetes/apps/sealed-secrets/cert.pem`を含む変更を取得済みである。
 
-1. `sealed-secrets:reseal`タスクを実行する。
-   タスクは`kubernetes/`以下のすべてのSealedSecretを対象にする。
-   このうち`home-iac/cert-sha256`がcontrollerの最新証明書と一致しないファイルを再暗号化する。
-   再暗号化はcontrollerが行なうためクラスタへの接続が必要である
+### 手順
+
+1. 最新のworkflow runを確認する。自動PRが作成されていれば内容を確認してマージし、手順4へ進む。クラスタへの接続失敗でPRが作成されない場合だけ、以降の手順を手元で実行する。
+
+   ```sh
+   gh run list --repo cffnpwr/home-iac --workflow reseal-sealed-secrets.yaml --limit 5
+   gh pr list --repo cffnpwr/home-iac --state open --json number,title,headRefName \
+     --jq '.[] | select(.headRefName | startswith("reseal-sealed-secrets/"))'
+   ```
+
+2. controllerで全SealedSecretを再暗号化する。`kubernetes/`以下のうち、最新証明書のfingerprintと`home-iac/cert-sha256`が一致しないファイルが更新される。
 
    ```sh
    mise run sealed-secrets:reseal
    ```
 
-2. 変更したファイルをコミットし、mainにマージする
+3. 差分に平文の秘密情報が含まれないことと、対象の全SealedSecretが新しいfingerprintへ更新されたことを確認し、変更をcommitしてmainへマージする。
+
+4. Argo CDが全対象applicationを同期するまで待つ。古い鍵を削除するJobは、すべてのSealedSecretを最新の鍵で復号できる場合だけ古い鍵を削除するため、同期完了までは削除されない。

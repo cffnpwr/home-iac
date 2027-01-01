@@ -17,7 +17,7 @@ resource "cloudflare_zero_trust_access_policy" "argocd" {
     },
     {
       gsuite = {
-        identity_provider_id = var.google_workspace_access_identity_provider_id
+        identity_provider_id = cloudflare_zero_trust_access_identity_provider.google_workspace.id
         email                = "app-argocd@${data.cloudflare_zone.cffnpwr_dev.name}"
       }
     },
@@ -30,7 +30,7 @@ resource "cloudflare_zero_trust_access_application" "argocd" {
   type       = "saas"
   allowed_idps = [
     cloudflare_zero_trust_access_identity_provider.pocket_id.id,
-    var.google_workspace_access_identity_provider_id,
+    cloudflare_zero_trust_access_identity_provider.google_workspace.id,
   ]
   policies = [{
     id         = cloudflare_zero_trust_access_policy.argocd.id

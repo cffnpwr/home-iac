@@ -5,80 +5,62 @@ on:
       - main
     paths:
       - "terraform/**"
-      # NOTE: bootstrapのrootは手元でapplyするため、CIでのplanの対象外
-      - "!terraform/bootstrap/**"
       - "mise.toml"
       - "mise.lock"
-      - ".github/actions/netbird/**"
       - ".github/workflows/terraform-plan.yaml"
-concurrency:
-  group: ${{ github.workflow_ref }}-${{ github.event.number }}
-  cancel-in-progress: true
 permissions: {}
 jobs:
   plan:
     if: github.event.pull_request.head.repo.full_name == github.repository
-    strategy:
-      fail-fast: false
-      matrix:
-        root:
-          - terraform
-          - terraform/netbird
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    environment: terraform-plan
+    environment: terraform
     permissions:
       contents: read
       pull-requests: write
     env:
       TF_IN_AUTOMATION: "true"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
-      - run: |
+      - name: Install repository tools
+        uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - name: Prepare the Terraform plugin cache
+        run: |
           echo "TF_PLUGIN_CACHE_DIR=$HOME/.terraform.d/plugin-cache" >> "$GITHUB_ENV"
           mkdir -p "$HOME/.terraform.d/plugin-cache"
       # NOTE: cacheはLint workflowがmainへのpushで保存
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore the Terraform plugin cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.terraform.d/plugin-cache
-          key: terraform-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('terraform/.terraform.lock.hcl', 'terraform/bootstrap/.terraform.lock.hcl', 'terraform/netbird/.terraform.lock.hcl') }}
+          key: terraform-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('terraform/.terraform.lock.hcl') }}
           restore-keys: terraform-${{ runner.os }}-${{ runner.arch }}-
       - id: app-token
+        name: Create a GitHub App token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
-          client-id: ${{ vars.PLAN_APP_CLIENT_ID }}
-          private-key: ${{ secrets.PLAN_APP_PRIVATE_KEY }}
-          permission-environments: read
-      # NOTE: Talos providerがTalos APIに接続できないと、talos_machineごとにrefreshを2分間試行し続けるため
-      - if: matrix.root == 'terraform'
-        uses: $/.github/actions/netbird
+          client-id: ${{ vars.APPLY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.APPLY_APP_PRIVATE_KEY }}
+          permission-environments: write
+      # NOTE: S3 backendの認証情報はCLOUDFLARE_API_TOKENから作成する
+      #       認証情報をマスクしてstepのoutputに書き込み、planするstepにだけ渡す
+      - id: r2-credentials
+        name: Create R2 credentials
+        uses: cffnpwr/actions/.github/actions/r2-credentials@a800e11a5f6bdfeeb2e96074a90e00e7019d721f # main
         with:
-          setup-key: ${{ secrets.NETBIRD_SETUP_KEY }}
-          wait-address: 192.168.0.129:50000
-      - if: matrix.root == 'terraform'
+          account-id: 086a84b440e09bc83330fe07f1966f5d
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Plan Terraform changes
         uses: cffnpwr/actions/.github/actions/terraform-plan@a800e11a5f6bdfeeb2e96074a90e00e7019d721f # main
         with:
-          root: ${{ matrix.root }}
+          root: terraform
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ steps.r2-credentials.outputs.aws-access-key-id }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.r2-credentials.outputs.aws-secret-access-key }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           VULTR_API_KEY: ${{ secrets.VULTR_API_KEY }}
-          TF_VAR_github_token: ${{ steps.app-token.outputs.token }}
-          TF_VAR_pocket_id_access_client_secret: ${{ secrets.POCKET_ID_ACCESS_CLIENT_SECRET }}
-          TF_VAR_talos_machine_secrets: ${{ secrets.TALOS_MACHINE_SECRETS }}
-          TF_VAR_sealed_secrets_private_key: ${{ secrets.SEALED_SECRETS_PRIVATE_KEY }}
-          TF_VAR_sealed_secrets_cert: ${{ vars.SEALED_SECRETS_CERT }}
-          TF_VAR_google_workspace_access_identity_provider_id: ${{ vars.GOOGLE_WORKSPACE_ACCESS_IDENTITY_PROVIDER_ID }}
-      - if: matrix.root == 'terraform/netbird'
-        uses: cffnpwr/actions/.github/actions/terraform-plan@a800e11a5f6bdfeeb2e96074a90e00e7019d721f # main
-        with:
-          root: ${{ matrix.root }}
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.NETBIRD_AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.NETBIRD_AWS_SECRET_ACCESS_KEY }}
-          NB_PAT: ${{ secrets.NB_PAT }}
-          TF_VAR_github_token: ${{ steps.app-token.outputs.token }}
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}

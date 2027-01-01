@@ -26,13 +26,15 @@ jobs:
     outputs:
       images: ${{ steps.list.outputs.images }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # NOTE: 変更されたファイルを求めるため、比較元のcommitまでの履歴を取得する
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
       - id: list
+        name: List changed images
         env:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
