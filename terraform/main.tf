@@ -233,8 +233,8 @@ module "inline_manifests" {
     path     = "kubernetes/apps"
   }
   sealed_secrets_key = {
-    cert_pem        = var.sealed_secrets_cert
-    private_key_pem = var.sealed_secrets_private_key
+    cert_pem        = tls_self_signed_cert.sealed_secrets.cert_pem
+    private_key_pem = tls_private_key.sealed_secrets.private_key_pem
   }
 }
 
@@ -394,8 +394,6 @@ module "vultr" {
   }
   node_taints = {}
   inbound_rules = {
-    kubespan     = { protocol = "udp", port = "51820" }
-    netbird_tls  = { protocol = "tcp", port = "443" }
-    netbird_stun = { protocol = "udp", port = "3478" }
+    kubespan = { protocol = "udp", port = "51820" }
   }
 }
