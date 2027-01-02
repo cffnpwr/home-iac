@@ -1,47 +1,59 @@
+monorepo_root = true
+
 [settings]
 lockfile = true
 lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
 
+[monorepo]
+lockfile = true
+config_roots = ["images/kea-ha-peers", "terraform/modules/vultr/scripts"]
+
 [tools]
-uv = "0.13.9"
-terraform = "1.17.3"
-tflint = "0.66.0"
-"aqua:sharkdp/fd" = "10.5.2"
-"aqua:suzuki-shunsuke/tfcmt" = "4.14.21"
-talosctl = "1.14.7"
-kubectl = "1.38.0"
-helm = "4.3.3"
-kubeseal = "0.41.2"
-yq = "4.55.1"
 age = "1.4.0"
 age-plugin-yubikey = { version = "v0.6.0", os = ["macos"] }
-"github:remko/age-plugin-se" = { version = "v0.3.0", os = ["macos"] }
-"github:netbirdio/netbird" = { version = "v0.83.2", os = ["linux"] }
-yamllint = "1.38.0"
-"pypi:check-jsonschema" = "0.39.0"
-shellcheck = "0.12.0"
-rumdl = "v0.3.4"
-yamlfmt = "0.21.0"
 "aqua:numtide/treefmt" = "2.6.0"
-go = "1.27.4"
-golangci-lint = "2.15.0"
-"go:golang.org/x/tools/gopls" = "0.24.0"
-python = "3.14.8"
+"github:netbirdio/netbird" = { version = "v0.83.2", os = ["linux"] }
+"github:remko/age-plugin-se" = { version = "v0.3.0", os = ["macos"] }
+helm = "4.3.3"
 k9s = "0.60.0"
+kubectl = "1.38.0"
+kubeseal = "0.41.2"
 kyverno = "1.20.0"
+"pypi:check-jsonschema" = { version = "0.39.0", python = "3.14.8" }
+rumdl = "v0.3.4"
+shellcheck = "0.12.0"
+talosctl = "1.14.7"
+terraform = "1.17.3"
+tflint = "0.66.0"
+uv = "0.13.9"
+yamlfmt = "0.21.0"
+yamllint = { version = "1.38.0", python = "3.14.8" }
+yq = "4.55.1"
 
-[tasks.fmt]
-description = "Terraform・YAML・Markdown・Goを整形する"
-run = "treefmt"
+[tasks."github:create-app:reseal"]
+dir = "{{config_root}}"
+tools = { go = "1.27.4" }
+run = "go run github.com/cffnpwr/actions/modules/github-app/cmd/create-github-app@41c85e705ed527974540a1bb0f9d57d7f7cc5281 --config .github/apps/reseal.yaml --repo cffnpwr/home-iac"
+
+[tasks."github:create-app:backup"]
+dir = "{{config_root}}"
+env = { CREATE_GITHUB_APP = "github.com/cffnpwr/actions/modules/github-app/cmd/create-github-app@41c85e705ed527974540a1bb0f9d57d7f7cc5281" }
+tools = { go = "1.27.4" }
+run = "sh kubernetes/scripts/create-backup-github-app.sh"
+
+[tasks."sealed-secrets:seal-terraform-outputs"]
+run = "sh kubernetes/scripts/seal-terraform-outputs.sh"
+
+[tasks."sealed-secrets:reseal"]
+run = "sh kubernetes/scripts/reseal-sealed-secrets.sh"
 
 [tasks.tf]
-description = "terraform/でterraformを実行する"
 dir = "{{config_root}}/terraform"
 run = "terraform"
 
 [tasks."tf:bootstrap"]
-description = "terraform/bootstrap/でterraformを実行する"
 dir = "{{config_root}}"
+tools = { go = "1.27.4" }
 # NOTE: go runは実行したプログラムの終了ステータスをそのまま返さず、terraformが0以外で終了すると1を返す
 #       --の後の引数をterraformに渡す
 run = """
@@ -52,8 +64,8 @@ go run github.com/cffnpwr/actions/modules/terraform-r2-backend/cmd/terraform-boo
   --"""
 
 [tasks."tf:bootstrap:generate-sse-customer-key"]
-description = "bootstrapのstate用にSSE-Cの鍵を生成し、ageで暗号化してterraform/bootstrap/sse-customer-key.ageに書き込む"
 dir = "{{config_root}}"
+tools = { go = "1.27.4" }
 # NOTE: Sealed Secretsの鍵を退避するJobと同じ宛先で暗号化
 run = """
 go run github.com/cffnpwr/actions/modules/terraform-r2-backend/cmd/generate-sse-customer-key@41c85e705ed527974540a1bb0f9d57d7f7cc5281 \
@@ -62,52 +74,23 @@ go run github.com/cffnpwr/actions/modules/terraform-r2-backend/cmd/generate-sse-
   --recipients-key recipients.txt"""
 
 [tasks."tf:netbird"]
-description = "terraform/netbird/でterraformを実行する"
 dir = "{{config_root}}/terraform/netbird"
 run = "terraform"
 
-[tasks."github:create-app:reseal"]
-description = "SealedSecretを再暗号化するGitHub Appをmanifest flowで作成し、Client IDと秘密鍵をenvironmentに登録する"
-dir = "{{config_root}}"
-run = "go run github.com/cffnpwr/actions/modules/github-app/cmd/create-github-app@41c85e705ed527974540a1bb0f9d57d7f7cc5281 --config .github/apps/reseal.yaml --repo cffnpwr/home-iac"
+[tasks.format]
+depends = ["_format", "//...:format"]
 
-[tasks."github:create-app:backup"]
-description = "鍵を退避するJob用のGitHub Appをmanifest flowで作成し、Client IDと秘密鍵をSealedSecretに封入する"
-dir = "{{config_root}}"
-env = { CREATE_GITHUB_APP = "github.com/cffnpwr/actions/modules/github-app/cmd/create-github-app@41c85e705ed527974540a1bb0f9d57d7f7cc5281" }
-run = "sh kubernetes/scripts/create-backup-github-app.sh"
-
-[tasks."sealed-secrets:seal-terraform-outputs"]
-description = "Terraformのoutputにある値をcert.pemの証明書でSealedSecretに封入する"
-run = "sh kubernetes/scripts/seal-terraform-outputs.sh"
-
-[tasks."sealed-secrets:reseal"]
-description = "SealedSecretをsealed-secrets controllerの最新の鍵で再暗号化する"
-run = "sh kubernetes/scripts/reseal-sealed-secrets.sh"
+[tasks._format]
+run = "treefmt"
 
 [tasks.lint]
-description = "Terraform・YAML・Markdown・Go・シェルスクリプトを検査する"
-depends = [
-  "lint:format",
-  "lint:terraform",
-  "lint:yaml",
-  "lint:schema",
-  "lint:helm",
-  "lint:shell",
-  "lint:markdown",
-  "lint:go:vultr",
-  "lint:go:kea-ha-peers",
-  "lint:go:gopls",
-]
+depends = ["lint:*", "//...:lint"]
 
 [tasks."lint:format"]
-description = "整形済みであることを検査する"
-run = "treefmt --ci"
+depends = "_format --ci"
 
 [tasks."lint:terraform"]
-description = "Terraformを検査する"
-# NOTE: 実バックエンドで初期化済みの`.terraform`を使うと`init -backend=false`がR2の認証情報を要求するため、検査用のDataDirを指定
-#       相対パスは各rootのディレクトリを基準に解決
+# NOTE: 検査用のDataDirを指定
 env = { TF_DATA_DIR = ".terraform/lint" }
 run = [
   "mise run tf init -backend=false",
@@ -120,46 +103,20 @@ run = [
 ]
 
 [tasks."lint:schema"]
-description = "アプリケーション定義をJSON Schemaで検査する"
 run = "check-jsonschema --schemafile kubernetes/schemas/app.schema.json kubernetes/apps/*/app.yaml"
 
 [tasks."lint:helm"]
-description = "Helmのvaluesを検査する"
 run = "sh kubernetes/scripts/check-helm-values.sh"
 
 [tasks."lint:yaml"]
-description = "Lint YAML"
-# yamllintは.gitignoreを読まないため、.gitignoreに従うfdで対象のファイルを列挙
+tools = { "aqua:sharkdp/fd" = "10.5.2" }
+# fdでgitignoreに従って対象のファイルを列挙
 run = "fd --hidden --exclude .git --type file --extension yaml --extension yml --exec-batch yamllint"
 
 [tasks."lint:shell"]
-description = "Lint shell scripts"
-# shellcheckは.gitignoreを読まないため、.gitignoreに従うfdで対象のファイルを列挙
+tools = { "aqua:sharkdp/fd" = "10.5.2" }
+# fdでgitignoreに従って対象のファイルを列挙
 run = "fd --hidden --exclude .git --type file --extension sh --exec-batch shellcheck"
 
 [tasks."lint:markdown"]
-description = "Markdownを検査する"
 run = "rumdl check ."
-
-# NOTE: golangci-lintは既定で起動時にファイルロックを取得し、5秒以内に取得できないと失敗するため、並列実行を許可
-[tasks."lint:go:vultr"]
-description = "terraform/modules/vultr/scriptsのGoを検査する"
-dir = "{{config_root}}/terraform/modules/vultr/scripts"
-run = "golangci-lint run --allow-parallel-runners"
-
-[tasks."lint:go:kea-ha-peers"]
-description = "images/kea-ha-peersのGoを検査する"
-dir = "{{config_root}}/images/kea-ha-peers"
-run = "golangci-lint run --allow-parallel-runners"
-
-[tasks."lint:go:gopls"]
-description = "goplsの診断でリポジトリ内のすべてのGoコードを検査する"
-dir = "{{config_root}}"
-# NOTE: gopls checkは診断があっても終了ステータス0で終了するため、診断を出力した場合に失敗させる
-run = """
-diagnostics=$(find . -path ./.tmp -prune -o -path '*/.terraform' -prune -o -name '*.go' -print | xargs gopls check) || exit
-if [ -n "$diagnostics" ]; then
-  printf '%s\n' "$diagnostics"
-  exit 1
-fi
-"""

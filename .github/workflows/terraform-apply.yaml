@@ -8,7 +8,9 @@ on:
       # NOTE: bootstrapのrootは手元でapplyするため、CIでのapplyの対象外
       - "!terraform/bootstrap/**"
       - "mise.toml"
+      - "mise.ci.toml"
       - "mise.lock"
+      - "mise.ci.lock"
       - ".github/actions/netbird/**"
       - ".github/workflows/terraform-apply.yaml"
   # NOTE: Talos APIのクライアント証明書を期限切れ前のearly_renewal_hoursの期間内に更新
@@ -31,11 +33,14 @@ jobs:
       pull-requests: write
     env:
       TF_IN_AUTOMATION: "true"
+      MISE_ENV: "ci"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+        with:
+          version: "v2026.12.19"
       - run: |
           echo "TF_PLUGIN_CACHE_DIR=$HOME/.terraform.d/plugin-cache" >> "$GITHUB_ENV"
           mkdir -p "$HOME/.terraform.d/plugin-cache"

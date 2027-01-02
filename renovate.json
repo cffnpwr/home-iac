@@ -54,6 +54,16 @@
       "datasourceTemplate": "git-refs",
       "packageNameTemplate": "https://github.com/cffnpwr/actions",
       "depNameTemplate": "cffnpwr/actions"
+    },
+    {
+      // NOTE: mise-actionでインストールするmiseのバージョン
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "jdx/mise-action@[0-9a-f]{40}(?:\\s*#.*)?\\n\\s+with:\\n\\s+version:\\s*\"(?<currentValue>v[0-9][^\"]*)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "jdx/mise"
     }
   ],
   "packageRules": [

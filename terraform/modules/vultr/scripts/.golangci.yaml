@@ -17,9 +17,8 @@ formatters:
 
   settings:
     goimports:
-      # NOTE: リポジトリ内のすべてのGoモジュールで共有するため、モジュールパスの共通部分を指定
       local-prefixes:
-        - github.com/cffnpwr/home-iac
+        - github.com/cffnpwr/terraform/modules/vultr/scripts
 
 linters:
   enable:

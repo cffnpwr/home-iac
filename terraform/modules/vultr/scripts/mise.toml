@@ -1,0 +1,42 @@
+[tools]
+go = "1.27.4"
+"go:golang.org/x/tools/gopls" = "0.24.0"
+golangci-lint = "2.15.0"
+
+[tasks.format]
+description = "terraform/modules/vultr/scriptsのGoを整形する"
+dir = "{{config_root}}"
+run = "golangci-lint fmt"
+
+[tasks.lint]
+description = "terraform/modules/vultr/scriptsのGoを検査する"
+depends = [":lint:*"]
+
+[tasks."lint:format"]
+description = "terraform/modules/vultr/scriptsのGoが整形済みであることを検査する"
+dir = "{{config_root}}"
+run = """
+diff="$(golangci-lint fmt --diff)" || exit
+if [ -n "$diff" ]; then
+  printf '%s\n' "$diff"
+  exit 1
+fi
+"""
+
+# NOTE: golangci-lintは既定で起動時にファイルロックを取得し、5秒以内に取得できないと失敗するため、並列実行を許可
+[tasks."lint:golangci-lint"]
+description = "terraform/modules/vultr/scriptsのGoをgolangci-lintで検査する"
+dir = "{{config_root}}"
+run = "golangci-lint run --allow-parallel-runners"
+
+[tasks."lint:gopls"]
+description = "terraform/modules/vultr/scriptsのGoをgoplsの診断で検査する"
+dir = "{{config_root}}"
+# NOTE: gopls checkは診断があっても終了ステータス0で終了するため、診断を出力した場合に失敗させる
+run = """
+diagnostics=$(find . -name '*.go' -print | xargs gopls check) || exit
+if [ -n "$diagnostics" ]; then
+  printf '%s\n' "$diagnostics"
+  exit 1
+fi
+"""
