@@ -74,7 +74,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: cffnpwr/actions/.github/workflows/docker-build.yaml@a800e11a5f6bdfeeb2e96074a90e00e7019d721f # main
+    uses: cffnpwr/actions/.github/workflows/docker-build.yaml@01c70b482099ad203988e94bc4d6ef0ab74a5c2d # main
     with:
       image: ghcr.io/cffnpwr/home-iac/${{ matrix.name }}
       context: images/${{ matrix.name }}
