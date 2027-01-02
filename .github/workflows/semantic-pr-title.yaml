@@ -9,4 +9,4 @@ jobs:
   semantic-pr-title:
     permissions:
       pull-requests: read
-    uses: cffnpwr/actions/.github/workflows/semantic-pr-title.yaml@01c70b482099ad203988e94bc4d6ef0ab74a5c2d # main
+    uses: cffnpwr/actions/.github/workflows/semantic-pr-title.yaml@8e3fe813c58eba83f7688c762858f48e36e41d1c # main
