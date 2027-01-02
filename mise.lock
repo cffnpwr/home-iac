@@ -76,29 +76,6 @@ checksum = "sha256:81bf98a16d3d7230e4a9123fcede243d71ea31a577113476ed43f1cdf4773
 url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-aarch64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719971048"
 
-[[tools."aqua:suzuki-shunsuke/tfcmt"]]
-version = "4.14.21"
-backend = "aqua:suzuki-shunsuke/tfcmt"
-specifiers = ["4.14.21"]
-
-[tools."aqua:suzuki-shunsuke/tfcmt"."platforms.linux-arm64"]
-checksum = "sha256:4fd9d2b58dafe2d071d21f432a773b813366a67a1dc302c184ce77ce54908215"
-url = "https://github.com/suzuki-shunsuke/tfcmt/releases/download/v4.14.21/tfcmt_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/suzuki-shunsuke/tfcmt/releases/assets/756921863"
-provenance = "github-attestations"
-
-[tools."aqua:suzuki-shunsuke/tfcmt"."platforms.linux-x64"]
-checksum = "sha256:9e1b5cabdc0c2a203b39c7451dca8a132e6a4ac6bfe1514c12a54a9aa89bb965"
-url = "https://github.com/suzuki-shunsuke/tfcmt/releases/download/v4.14.21/tfcmt_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/suzuki-shunsuke/tfcmt/releases/assets/756921855"
-provenance = "github-attestations"
-
-[tools."aqua:suzuki-shunsuke/tfcmt"."platforms.macos-arm64"]
-checksum = "sha256:5c29cba00361b4ee70c999e780e8cb5cad603e99ecbc7234e96af276b97a2940"
-url = "https://github.com/suzuki-shunsuke/tfcmt/releases/download/v4.14.21/tfcmt_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/suzuki-shunsuke/tfcmt/releases/assets/756921845"
-provenance = "github-attestations"
-
 [[tools."github:netbirdio/netbird"]]
 version = "0.83.2"
 backend = "github:netbirdio/netbird"
@@ -276,7 +253,10 @@ provenance = "cosign"
 version = "0.39.0"
 backend = "pypi:check-jsonschema"
 specifiers = ["0.39.0"]
-uv = { path = ".mise/locks/pypi-check-jsonschema/0.39.0", digest = "sha256:fadd1ca6ed70d22bd3a2f078ca19e3bac450c03b448bcc0afefe0ab0d9bc5974" }
+uv = { path = ".mise/locks/pypi-check-jsonschema/0.39.0~95ee3a37", digest = "sha256:481bbb9dd30d87ca4db8621bd2bbead42f0054d89fff831687f7615058732f7a" }
+
+[tools."pypi:check-jsonschema".options]
+python = "3.14.8"
 
 [[tools.python]]
 version = "3.14.8"
@@ -454,7 +434,10 @@ url_api = "https://api.github.com/repos/google/yamlfmt/releases/assets/336650209
 version = "1.38.0"
 backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/yamllint/1.38.0", digest = "sha256:80c11d615a469645b893ea22c47b5478a6b23bc57ef0ee2f751afd072fea3558" }
+uv = { path = ".mise/locks/yamllint/1.38.0~f8c38ebe", digest = "sha256:50ec1495593b926ac2aabd965a8e146a4b23477641b8c685df1272fb8d0b9f7d" }
+
+[tools.yamllint.options]
+python = "3.14.8"
 
 [[tools.yq]]
 version = "4.55.1"
