@@ -18,7 +18,7 @@ age-plugin-yubikey = { version = "v0.6.0", os = ["macos"] }
 "github:remko/age-plugin-se" = { version = "v0.3.0", os = ["macos"] }
 "github:netbirdio/netbird" = { version = "v0.83.2", os = ["linux"] }
 yamllint = "1.38.0"
-"pypi:check-jsonschema" = "0.39.0"
+"pypi:check-jsonschema" = "0.40.0"
 shellcheck = "0.12.0"
 rumdl = "v0.3.4"
 yamlfmt = "0.21.0"
