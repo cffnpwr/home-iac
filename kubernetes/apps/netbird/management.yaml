@@ -50,7 +50,7 @@ spec:
     spec:
       containers:
         - name: management
-          image: netbirdio/management:0.83.2@sha256:e9336e426dbdcd8fc8c65cde3183ffaf4007ed9f128d868e9e4f4f8b923bec84
+          image: netbirdio/management:0.86.1@sha256:08eebbd2de1059559e44c40c90fb5e47e381cd8b3eb6167854a5b82d164f8874
           env:
             - name: NETBIRD_ACCESS_ISSUER
               valueFrom:

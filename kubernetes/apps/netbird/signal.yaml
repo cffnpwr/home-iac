@@ -45,7 +45,7 @@ spec:
         topology.kubernetes.io/zone: vultr
       containers:
         - name: signal
-          image: netbirdio/signal:0.83.1@sha256:9ceb99a656b3b35b573afcce91507db8c39e0f9412a7634be0a620f4e74c5b58
+          image: netbirdio/signal:0.86.1@sha256:3ea8739dc2c0de8a6b00968d3c40795e5251afa97192a70079dc7e775d090ee8
           ports:
             - name: http
               containerPort: 80
