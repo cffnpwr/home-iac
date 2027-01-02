@@ -12,7 +12,7 @@ talosctl = "1.14.7"
 kubectl = "1.38.0"
 helm = "4.3.3"
 kubeseal = "0.41.2"
-yq = "4.54.3"
+yq = "4.55.1"
 age = "1.4.0"
 age-plugin-yubikey = { version = "v0.6.0", os = ["macos"] }
 "github:remko/age-plugin-se" = { version = "v0.3.0", os = ["macos"] }
